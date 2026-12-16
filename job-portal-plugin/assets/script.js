@@ -1,6 +1,7 @@
 jQuery(document).ready(function($) {
     // Filter functionality
     let filterTimeout;
+    let activeRequest;
     const $filterForm = $('#job-filter-form');
     const $jobListings = $('#job-listings');
     const $loadingDiv = $('#job-loading');
@@ -66,7 +67,8 @@ jQuery(document).ready(function($) {
 
 
 
-        $.post(job_portal_ajax.ajax_url, filterData)
+        if (activeRequest) activeRequest.abort();
+        activeRequest = $.post(job_portal_ajax.ajax_url, filterData)
 
 
 
@@ -86,7 +88,8 @@ jQuery(document).ready(function($) {
 
 
 
-            .fail(function() {
+            .fail(function(xhr, status) {
+                if (status === 'abort') return;
 
 
 
