@@ -29,7 +29,7 @@ get_header(); ?>
         $deadline_message = '';
         if ($deadline) {
             $deadline_date = strtotime($deadline);
-            $current_date = strtotime(date('Y-m-d'));
+            $current_date = strtotime(wp_date('Y-m-d'));
             if ($deadline_date < $current_date) {
                 $deadline_passed = true;
                 $deadline_status = 'expired';
@@ -37,7 +37,7 @@ get_header(); ?>
             } elseif ($deadline_date == $current_date) {
                 $deadline_status = 'today';
                 $deadline_message = 'Last day to apply!';
-            } elseif ($deadline_date <= strtotime('+3 days')) {
+            } elseif ($deadline_date <= strtotime('+3 days', $current_date)) {
                 $deadline_status = 'urgent';
                 $deadline_message = 'Application closes soon - Apply now!';
             } else {
@@ -66,7 +66,7 @@ get_header(); ?>
                         <?php if ($company_logo_url): ?>
                             <img src="<?php echo esc_url($company_logo_url); ?>" alt="<?php echo esc_attr($company_name); ?>" />
                         <?php else: ?>
-                            <div class="logo-placeholder-large"><?php echo substr($company_name, 0, 1); ?></div>
+                            <div class="logo-placeholder-large"><?php echo esc_html(substr($company_name, 0, 1)); ?></div>
                         <?php endif; ?>
                     </div>
                     <div class="job-title-info">
@@ -88,7 +88,7 @@ get_header(); ?>
                                 <span class="meta-item"><strong>Experience:</strong> <?php echo esc_html($experience); ?></span>
                             <?php endif; ?>
                             <?php if ($remote): ?>
-                                <span class="meta-item"><strong>Work Type:</strong> <?php echo ucfirst($remote); ?></span>
+                                <span class="meta-item"><strong>Work Type:</strong> <?php echo esc_html(ucfirst($remote)); ?></span>
                             <?php endif; ?>
                             <?php if ($deadline): ?>
                                 <span class="meta-item <?php echo $deadline_status; ?>">
@@ -106,19 +106,19 @@ get_header(); ?>
                         
                         <!-- Job Tags -->
                         <div class="job-tags-detail">
-                            <?php if ($categories): ?>
+                            <?php if ($categories && !is_wp_error($categories)): ?>
                                 <?php foreach ($categories as $category): ?>
-                                    <span class="job-tag category-tag"><?php echo $category->name; ?></span>
+                                    <span class="job-tag category-tag"><?php echo esc_html($category->name); ?></span>
                                 <?php endforeach; ?>
                             <?php endif; ?>
-                            <?php if ($types): ?>
+                            <?php if ($types && !is_wp_error($types)): ?>
                                 <?php foreach ($types as $type): ?>
-                                    <span class="job-tag type-tag"><?php echo $type->name; ?></span>
+                                    <span class="job-tag type-tag"><?php echo esc_html($type->name); ?></span>
                                 <?php endforeach; ?>
                             <?php endif; ?>
-                            <?php if ($locations): ?>
+                            <?php if ($locations && !is_wp_error($locations)): ?>
                                 <?php foreach ($locations as $location): ?>
-                                    <span class="job-tag location-tag"><?php echo $location->name; ?></span>
+                                    <span class="job-tag location-tag"><?php echo esc_html($location->name); ?></span>
                                 <?php endforeach; ?>
                             <?php endif; ?>
                         </div>

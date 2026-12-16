@@ -176,8 +176,8 @@ class JobPortalPlugin {
         echo '<tr><th><label for="job_remote">Remote Work</label></th>';
         echo '<td><select id="job_remote" name="job_remote" style="width: 100%;">';
         echo '<option value="">Select...</option>';
-        echo '<option value="remote"' . selected($remote, 'yes', false) . '>Remote</option>';
-        echo '<option value="on-site"' . selected($remote, 'no', false) . '>On-Site</option>';
+        echo '<option value="remote"' . selected(in_array($remote, array('yes', 'remote'), true), true, false) . '>Remote</option>';
+        echo '<option value="on-site"' . selected(in_array($remote, array('no', 'on-site'), true), true, false) . '>On-Site</option>';
         echo '<option value="hybrid"' . selected($remote, 'hybrid', false) . '>Hybrid</option>';
         echo '</select></td></tr>';
         
@@ -282,6 +282,7 @@ class JobPortalPlugin {
     
     public function save_job_meta($post_id) {
         if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
+        if (get_post_type($post_id) !== 'job_listing' || wp_is_post_revision($post_id)) return;
         if (!current_user_can('edit_post', $post_id)) return;
         if (get_post_type($post_id) !== 'job_listing') return;
         
@@ -331,7 +332,7 @@ class JobPortalPlugin {
                         <select id="job-category-filter">
                             <option value="">All Categories</option>
                             <?php foreach($categories as $category): ?>
-                                <option value="<?php echo $category->slug; ?>"><?php echo $category->name; ?></option>
+                                <option value="<?php echo $category->slug; ?>"><?php echo esc_html($category->name); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -339,7 +340,7 @@ class JobPortalPlugin {
                         <select id="job-type-filter">
                             <option value="">All Types</option>
                             <?php foreach($types as $type): ?>
-                                <option value="<?php echo $type->slug; ?>"><?php echo $type->name; ?></option>
+                                <option value="<?php echo $type->slug; ?>"><?php echo esc_html($type->name); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -347,7 +348,7 @@ class JobPortalPlugin {
                         <select id="job-location-filter">
                             <option value="">All Locations</option>
                             <?php foreach($locations as $location): ?>
-                                <option value="<?php echo $location->slug; ?>"><?php echo $location->name; ?></option>
+                                <option value="<?php echo $location->slug; ?>"><?php echo esc_html($location->name); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -481,7 +482,7 @@ class JobPortalPlugin {
                     <?php if ($company_logo_url): ?>
                         <img src="<?php echo esc_url($company_logo_url); ?>" alt="<?php echo esc_attr($company_name); ?>" />
                     <?php else: ?>
-                        <div class="logo-placeholder"><?php echo substr($company_name, 0, 1); ?></div>
+                        <div class="logo-placeholder"><?php echo esc_html(substr($company_name, 0, 1)); ?></div>
                     <?php endif; ?>
                 </div>
                 <div class="job-title-company">
@@ -499,7 +500,7 @@ class JobPortalPlugin {
                         <span class="job-salary"><?php echo esc_html($salary); ?></span>
                     <?php endif; ?>
                     <?php if ($remote): ?>
-                        <span class="job-remote remote-<?php echo esc_attr($remote); ?>"><?php echo ucfirst($remote); ?></span>
+                        <span class="job-remote remote-<?php echo esc_attr($remote); ?>"><?php echo esc_html(ucfirst($remote)); ?></span>
                     <?php endif; ?>
                     <?php if ($deadline_passed): ?>
                         <span class="deadline-status expired">Application Closed</span>
@@ -519,17 +520,17 @@ class JobPortalPlugin {
                 <div class="job-tags">
                     <?php if ($categories): ?>
                         <?php foreach ($categories as $category): ?>
-                            <span class="job-tag category-tag"><?php echo $category->name; ?></span>
+                            <span class="job-tag category-tag"><?php echo esc_html($category->name); ?></span>
                         <?php endforeach; ?>
                     <?php endif; ?>
                     <?php if ($types): ?>
                         <?php foreach ($types as $type): ?>
-                            <span class="job-tag type-tag"><?php echo $type->name; ?></span>
+                            <span class="job-tag type-tag"><?php echo esc_html($type->name); ?></span>
                         <?php endforeach; ?>
                     <?php endif; ?>
                     <?php if ($locations): ?>
                         <?php foreach ($locations as $location): ?>
-                            <span class="job-tag location-tag"><?php echo $location->name; ?></span>
+                            <span class="job-tag location-tag"><?php echo esc_html($location->name); ?></span>
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </div>
@@ -606,8 +607,8 @@ class JobPortalPlugin {
         if (!empty($remote)) {
             $args['meta_query'][] = array(
                 'key' => '_job_remote',
-                'value' => $remote,
-                'compare' => '='
+                'value' => $remote === 'remote' ? array('remote', 'yes') : ($remote === 'on-site' ? array('on-site', 'no') : array($remote)),
+                'compare' => 'IN'
             );
         }
         
